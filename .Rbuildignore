@@ -26,3 +26,6 @@
 ^LICENSE\.md$
 ^app\.R$
 ^cran-submission$
+^_pkgdown\.yml$
+^_site$
+^pkgdown$

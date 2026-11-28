@@ -1,0 +1,112 @@
+url: https://marcusharrisphd.com/DSEMr/
+
+destination: _site
+
+template:
+  bootstrap: 5
+  bootswatch: flatly
+  math-rendering: mathjax
+  bslib:
+    primary: "#264653"
+    secondary: "#6e7f8d"
+    base_font:
+      google: Source Sans Pro
+    heading_font:
+      google: Source Serif 4
+
+home:
+  title: "DSEMr: Bayesian Dynamic Structural Equation Modeling"
+  description: >
+    Open-source Bayesian Dynamic Structural Equation Modeling (DSEM) in R with
+    an offline-vendored Rust numerical engine, unified lavaan and section-based
+    SEM syntax, continuous-time and multilevel estimators, publication reporting,
+    and an interactive Shiny studio.
+
+navbar:
+  structure:
+    left: [intro, reference, articles, pdfs, news]
+    right: [search, github]
+  components:
+    intro:
+      text: Get started
+      href: articles/getting-started.html
+    pdfs:
+      text: PDFs
+      menu:
+        - text: "Reference Manual (PDF)"
+          href: DSEMr-manual.pdf
+        - text: "Mathematical Specification (PDF)"
+          href: DSEMr-Mathematical-Specification.pdf
+        - text: "Validation & Benchmark Report (PDF)"
+          href: DSEMr-Validation-Benchmark-Report.pdf
+        - text: "CRAN Submission Dossier (PDF)"
+          href: DSEMr-CRAN-Submission-Dossier.pdf
+
+articles:
+  - title: "Core Workflows"
+    navbar: ~
+    contents:
+      - getting-started
+      - two-level-dsem
+      - three-level-dsem
+      - continuous-time-and-studio
+  - title: "Specialized DSEM Models"
+    navbar: ~
+    contents:
+      - rdsem
+      - latent-dsem
+      - categorical-dsem
+  - title: "Reporting, Simulation & Interoperability"
+    navbar: ~
+    contents:
+      - reporting-and-comparison
+      - mplus-migration
+      - monte-carlo
+      - hpc
+
+reference:
+  - title: "Model Specification & Syntax Interoperability"
+    desc: "Compile extended lavaan formulas, section-based SEM scripts, declarative specs, and irregular time grids."
+    contents:
+      - dsem_model
+      - dsem_spec
+      - as_dsem_model
+      - mplus_to_dsem
+      - dsem_tinterval
+  - title: "Bayesian Estimation & Interactive Studio"
+    desc: "Fit discrete-time and continuous-time DSEM models with the compiled Rust backend or launch the guided Shiny studio."
+    contents:
+      - dsem
+      - dsem_ct
+      - run_dsemr
+  - title: "Standardization, Diagnostics & Post-Estimation Analytics"
+    desc: "Compute STDYX/STDY/STD standardization, Bayesian R-squared, partial correlation networks, hypotheses, Wald tests, IRFs, cluster rankings, and VIFs."
+    contents:
+      - dsem_standardize
+      - dsem_r2
+      - dsem_partial_cor
+      - dsem_hypothesis
+      - dsem_irf
+      - dsem_fscomparison
+      - dsem_vif
+  - title: "Model Comparison & Inspection"
+    desc: "Compare competing DSEM specifications via DIC/pD and inspect posterior draws, diagnostics, and random effects."
+    contents:
+      - dsem_dic
+      - dsem_compare
+      - dsem_inspect
+  - title: "Publication Reporting, Path Diagrams & Reproducible Code"
+    desc: "Export APA 7th Edition tables, LaTeX equations, SVG/Mermaid/DOT path diagrams, and standalone reproducible scripts."
+    contents:
+      - dsem_table
+      - dsem_equations
+      - dsem_diagram
+      - dsem_code
+      - dsem_to_lavaan
+      - dsem_to_mplus
+  - title: "Simulation, Monte Carlo & Parallel Compute"
+    desc: "Simulate intensive longitudinal datasets and run deterministic sequential or parallel Monte Carlo studies."
+    contents:
+      - simulate_dsem
+      - dsem_monte_carlo
+      - dsem_compute

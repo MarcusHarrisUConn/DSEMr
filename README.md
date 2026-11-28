@@ -1,6 +1,17 @@
-# DSEMr
+# DSEMr <a href="https://marcusharrisphd.com/DSEMr/"><img src="man/figures/logo.png" align="right" height="139" alt="DSEMr hex logo" /></a>
 
-`DSEMr` is an open-source R package for Bayesian **Dynamic Structural Equation Modeling (DSEM)** of intensive longitudinal and time-series data. It pairs a unified canonical model representation — supporting both extended `lavaan` formulas and standard section-based SEM scripts — with a compiled, offline-vendored **Rust** numerical engine (`extendr`) and a transparent R reference implementation.
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/MarcusHarrisUConn/DSEMr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/MarcusHarrisUConn/DSEMr/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/MarcusHarrisUConn/DSEMr/actions/workflows/pkgdown.yaml/badge.svg)](https://marcusharrisphd.com/DSEMr/)
+[![License: GPL v3+](https://img.shields.io/badge/License-GPLv3+-264653.svg)](https://www.gnu.org/licenses/gpl-3.0)
+<!-- badges: end -->
+
+`DSEMr` is an open-source R package for Bayesian **Dynamic Structural Equation Modeling (DSEM)** of intensive longitudinal and time-series data. It pairs a unified canonical model representation — supporting both extended `lavaan` formulas and standard section-based SEM scripts — with a compiled, offline-vendored **Rust** numerical engine (`extendr`), a transparent R reference implementation, and an interactive **Shiny** studio (`run_dsemr()`).
+
+- **Documentation site:** <https://marcusharrisphd.com/DSEMr/>
+- **Reference Manual (PDF):** <https://marcusharrisphd.com/DSEMr/DSEMr-manual.pdf>
+- **Mathematical Specification (PDF):** <https://marcusharrisphd.com/DSEMr/DSEMr-Mathematical-Specification.pdf>
+- **Validation & Benchmark Report (PDF):** <https://marcusharrisphd.com/DSEMr/DSEMr-Validation-Benchmark-Report.pdf>
 
 ## Supported DSEM Model Families
 
