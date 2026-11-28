@@ -26,7 +26,8 @@ Description: Specifies, simulates, and estimates Bayesian dynamic structural
     tables, LaTeX equations, path diagrams, Monte Carlo studies, and an
     optional 'shiny' studio.
 License: GPL (>= 3)
-URL: https://github.com/MarcusHarrisUConn/DSEMr
+URL: https://marcusharrisphd.com/DSEMr/,
+    https://github.com/MarcusHarrisUConn/DSEMr
 BugReports: https://github.com/MarcusHarrisUConn/DSEMr/issues
 Encoding: UTF-8
 Language: en-US
