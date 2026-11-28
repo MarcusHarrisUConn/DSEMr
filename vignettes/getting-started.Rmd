@@ -11,36 +11,138 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-`DSEMr` provides a unified R and compiled Rust framework for Bayesian dynamic
-structural equation modeling (DSEM; Asparouhov, Hamaker, & Muthen, 2018),
-covering single-level VAR/RDSEM, Tobit censored and probit dynamic models,
-two-level location-scale and multivariate DSEM, three-level DSEM (`DSEM3`),
-cross-classified DSEM, dynamic factor/IRT models, and penalized shrinkage
-priors (`PSEM`).
+Dynamic Structural Equation Modeling (DSEM) combines time-series modeling,
+multilevel modeling, and structural equation modeling for intensive longitudinal
+data such as daily diaries and ecological momentary assessment (EMA).
 
-## Single-level AR(1) and diagnostics
+This guide walks through the core `DSEMr` workflow in five short steps:
 
-```{r}
+1. Understand the expected long-format data layout.
+2. Fit and interpret a single-person AR(1) model.
+3. Fit a two-level EMA model with person-specific dynamics.
+4. Handle irregular timestamps with `dsem_tinterval()`.
+5. Export tables, equations, diagrams, or open the Shiny studio.
+
+## Step 1: Data Layout
+
+`DSEMr` expects data in standard **long format**, with one row per observation:
+
+- a **time column** (numeric index, `Date`, or `POSIXct`),
+- one or more **outcome columns** (and optional covariates), and
+- one or more **cluster ID columns** (for two-level, three-level, or
+  cross-classified designs).
+
+We can generate a small single-person series with `simulate_dsem()` to inspect
+the format:
+
+```{r step1-data}
 library(DSEMr)
-dat <- simulate_dsem(n = 100, intercept = 0.2, ar = 0.5, sigma = 0.8, seed = 10)
-model <- dsem_model("y ~ lag(y, 1)", time = "time")
-fit <- dsem(model, dat, chains = 2, iter = 300, warmup = 150, seed = 10)
 
-summary(fit, standardized = TRUE)
-dsem_dic(fit)
+dat_1l <- simulate_dsem(
+  n = 100, intercept = 0.2, ar = 0.5, sigma = 0.8, seed = 10
+)
+head(dat_1l)
 ```
 
-## Covariate collinearity (VIF) and irregular time intervals (`TINTERVAL`)
+## Step 2: Fit a Single-Person AR(1) Model
 
-Collinearity diagnostics and irregular time-grid alignment are available directly in R:
+A first-order autoregressive model, written `y ~ lag(y, 1)`, regresses each
+observation on its own value at the previous occasion. Compiling the model with
+`dsem_model()` checks syntax and identifiability before estimation, and `dsem()`
+runs the Bayesian MCMC sampler.
 
-```{r}
-set.seed(11)
-dat$x1 <- rnorm(nrow(dat))
-dat$x2 <- 0.5 * dat$x1 + rnorm(nrow(dat), sd = 0.85)
-m_cov <- dsem_model("y ~ lag(y, 1) + x1 + x2", time = "time")
-dsem_vif(m_cov, data = dat)
+```{r step2-ar1}
+m_1l <- dsem_model("y ~ lag(y, 1)", time = "time")
+fit_1l <- dsem(m_1l, dat_1l, chains = 2, iter = 300, warmup = 150, seed = 10)
 
-irregular <- data.frame(time = c(0, 1.05, 3.1, 4.0), y = c(0.2, 0.6, -0.3, 0.1))
+summary(fit_1l, standardized = TRUE)
+```
+
+How to read the key rows of the output:
+
+- `(Intercept)`: baseline level of the process when the lagged value is zero.
+- `lag1_y`: the autoregressive carry-over (inertia) from occasion $t - 1$ to
+  occasion $t$. Values closer to 1 indicate slower return to baseline.
+- `sigma2`: the innovation (residual) variance at each time point.
+- `q2.5` and `q97.5`: endpoints of the 95% Bayesian credible interval (`*` marks
+  intervals excluding zero).
+- `rhat` and `ess_bulk`: MCMC convergence diagnostics. Aim for `rhat < 1.05` and
+  adequate effective sample size (increase `iter` and `warmup` in applied work).
+
+## Step 3: Fit a Two-Level EMA Model
+
+Most EMA and daily diary studies follow multiple participants over time.
+Two-level DSEM automatically decomposes each outcome into a latent
+between-person mean and within-person dynamic deviations (`centering = "latent"`),
+avoiding Nickell bias in short series.
+
+Below we simulate 12 participants with 25 occasions each and let both the person
+mean (`y`) and autoregressive slope (`s`) vary across people:
+
+```{r step3-twolevel}
+dat_2l <- simulate_dsem(
+  n = 25, clusters = 12, intercept = 0.5, ar = 0.45, sigma = 0.7,
+  random_sd = c(0.3, 0.08), id = "subject", time = "time", seed = 42
+)
+
+m_2l <- dsem_model("
+  level: 1
+    s | y ~ lag(y, 1)
+  level: 2
+    y ~~ s
+", id = "subject", time = "time")
+
+fit_2l <- dsem(m_2l, dat_2l, chains = 2, iter = 300, warmup = 150, seed = 42)
+summary(fit_2l, standardized = TRUE)
+```
+
+In a two-level model, `mean_y` and `mean_s` are the population averages of the
+person-specific intercepts and AR(1) slopes, while `var_y`, `var_s`, and
+`cov_s_y` capture how much participants differ from one another and whether
+higher baseline levels are associated with stronger carry-over. You can also
+inspect individual participant estimates with
+`dsem_inspect(fit_2l, "random_effects_summary")`.
+
+## Step 4: Handling Irregular Timestamps
+
+Standard discrete-time lags assume equal time steps between consecutive rows.
+When prompts arrive at uneven intervals, `dsem_tinterval()` maps timestamps onto
+a regular grid of width `delta` and inserts explicit `NA` rows for missed
+intervals (which `DSEMr` integrates over automatically during MCMC):
+
+```{r step4-tinterval}
+irregular <- data.frame(
+  time = c(0.0, 1.05, 3.10, 4.00),
+  y = c(0.2, 0.6, -0.3, 0.1)
+)
 dsem_tinterval(irregular, time = "time", delta = 1)
 ```
+
+You can also pass `tinterval = 1` directly inside `dsem_model()` or `dsem()`, or
+fit an exact continuous-time Ornstein-Uhlenbeck model with `dsem_ct()`.
+
+## Step 5: Tables, Equations, Diagrams, and the Shiny Studio
+
+`DSEMr` includes reporting helpers that turn any fitted model into
+manuscript-ready summaries:
+
+```{r step5-reporting, fig.width=6.5, fig.height=4}
+dsem_r2(fit_2l)
+dsem_table(fit_2l, format = "markdown")
+dsem_diagram(fit_2l, format = "plot")
+```
+
+If you prefer a guided graphical interface for data checks, visual model
+building, live LaTeX equations, MCMC diagnostics, and Quarto report export, run:
+
+```r
+DSEMr::run_dsemr()
+```
+
+## Where to Go Next
+
+- **Full worked EMA case study:** see the *Applied EMA Tutorial* (`vignette("ema-walkthrough", package = "DSEMr")`) for an end-to-end walkthrough including model comparison, hypothesis tests, and reproducible exports.
+- **Random innovation variances and distal outcomes:** see *Two-level location-scale DSEM*.
+- **Moments in days in people, or crossed designs:** see *Three-level (DSEM3) and cross-classified DSEM*.
+- **Unequal time intervals without binning:** see *Continuous-time DSEM and interactive studio*.
+- **Latent factors, binary/ordinal items, or floor effects:** see *Dynamic latent-factor models* and *Binary, ordinal, and Tobit censored DSEM*.

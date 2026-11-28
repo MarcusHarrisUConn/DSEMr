@@ -24,12 +24,44 @@ home:
 
 navbar:
   structure:
-    left: [intro, reference, articles, pdfs, news]
+    left: [intro, tutorials, reference, pdfs, news]
     right: [search, github]
   components:
     intro:
       text: Get started
       href: articles/getting-started.html
+    tutorials:
+      text: Tutorials
+      menu:
+        - text: "Step-by-Step Walkthroughs"
+        - text: "1. Getting Started: Your First DSEM"
+          href: articles/getting-started.html
+        - text: "2. Applied EMA Tutorial: Raw Data to Manuscript"
+          href: articles/ema-walkthrough.html
+        - text: "3. Two-Level Location-Scale DSEM"
+          href: articles/two-level-dsem.html
+        - text: "4. Three-Level & Cross-Classified DSEM"
+          href: articles/three-level-dsem.html
+        - text: "5. Continuous-Time DSEM & Shiny Studio"
+          href: articles/continuous-time-and-studio.html
+        - text: "---"
+        - text: "Specialized Models"
+        - text: "Residual DSEM (RDSEM)"
+          href: articles/rdsem.html
+        - text: "Dynamic Latent Factor Models (DAFS & WNFS)"
+          href: articles/latent-dsem.html
+        - text: "Binary, Ordinal & Tobit Censored Outcomes"
+          href: articles/categorical-dsem.html
+        - text: "---"
+        - text: "Reporting, Scripts & Simulation"
+        - text: "APA Tables, Equations, Diagrams & Model Comparison"
+          href: articles/reporting-and-comparison.html
+        - text: "Section-Based SEM Script Interoperability"
+          href: articles/mplus-migration.html
+        - text: "Reproducible Monte Carlo Studies"
+          href: articles/monte-carlo.html
+        - text: "Parallel & HPC Execution"
+          href: articles/hpc.html
     pdfs:
       text: PDFs
       menu:
@@ -43,14 +75,15 @@ navbar:
           href: DSEMr-CRAN-Submission-Dossier.pdf
 
 articles:
-  - title: "Core Workflows"
+  - title: "Step-by-Step Walkthroughs"
     navbar: ~
     contents:
       - getting-started
+      - ema-walkthrough
       - two-level-dsem
       - three-level-dsem
       - continuous-time-and-studio
-  - title: "Specialized DSEM Models"
+  - title: "Specialized Models"
     navbar: ~
     contents:
       - rdsem

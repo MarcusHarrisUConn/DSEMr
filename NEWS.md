@@ -16,7 +16,7 @@ engine.
   Muthén, 2026), exact PX scale group moves, PSEM Bayesian Lasso priors, and
   full exposure of both Level-2 and Level-3 random-effect posteriors.
 - **Continuous-Time DSEM (`dsem_ct()`):** single-level and two-level
-  Ornstein–Uhlenbeck stochastic differential equation estimation for arbitrary
+  Ornstein-Uhlenbeck stochastic differential equation estimation for arbitrary
   irregular observation intervals via exact Padé `[6/6]` scaling-and-squaring
   matrix exponentials $\exp(A \Delta t)$ and Kronecker continuous-time Lyapunov
   stationary covariances, with continuous-time Impulse Response Functions in
@@ -74,14 +74,14 @@ engine.
   models (Schuurman et al., 2016), plus Within/Between Bayesian $R^2$ via
   `dsem_r2()`.
 - **Posterior Analytics:**
-  - `dsem_partial_cor()` — posterior partial and zero-order correlations across
+  - `dsem_partial_cor()`: posterior partial and zero-order correlations across
     between-level, Level-2/3, occasion, and within-level covariance blocks.
-  - `dsem_hypothesis()` — derived parameter posteriors (indirect effects,
+  - `dsem_hypothesis()`: derived parameter posteriors (indirect effects,
     cross-lagged differences, variance ratios) and joint multivariate Bayesian
     Wald tests.
-  - `dsem_irf()` — orthogonalized and generalized Bayesian Impulse Response
+  - `dsem_irf()`: orthogonalized and generalized Bayesian Impulse Response
     Functions with posterior credible bands and `plot()` support.
-  - `dsem_fscomparison()` — posterior cluster random-effect rankings,
+  - `dsem_fscomparison()`: posterior cluster random-effect rankings,
     exceedance probabilities, pairwise comparisons, and caterpillar plots.
 - **Bayesian Model Comparison & Diagnostics:** `dsem_compare()` and
   `anova.DSEMfit()` (`DIC`, `pD`, `D_bar`, `delta_dic`, DIC Akaike weights,

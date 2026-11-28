@@ -1,0 +1,190 @@
+---
+title: "Applied EMA tutorial: From raw data to manuscript"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Applied EMA tutorial: From raw data to manuscript}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This tutorial walks through a complete ecological momentary assessment (EMA)
+analysis from start to finish. Suppose we collected momentary negative affect
+(`affect`) across `14` participants over roughly `20` prompts per person,
+together with a person-level baseline stress score (`stress_b`). Some prompts
+were skipped, leaving uneven gaps between observations.
+
+Our goals are to:
+
+1. Align irregular timestamps onto a uniform time grid (`dsem_tinterval()`).
+2. Fit a baseline random-slope AR(1) model and a richer location-scale model
+   where `stress_b` predicts each person's average affect, inertia, and
+   affective variability (`logv`).
+3. Compare both models with Bayesian `DIC` (`dsem_compare()`).
+4. Evaluate a directional research hypothesis (`dsem_hypothesis()`) and rank
+   participants by their posterior inertia (`dsem_fscomparison()`).
+5. Export an APA table, LaTeX equations, a path diagram, and a standalone
+   reproducible R script.
+
+## 1. Simulate and Inspect an Irregular EMA Dataset
+
+```{r ema-data}
+library(DSEMr)
+
+set.seed(2026)
+n_subj <- 14L
+t_len <- 20L
+stress_b <- rnorm(n_subj)
+
+rows <- lapply(seq_len(n_subj), function(i) {
+  mu_i <- 2.0 + 0.45 * stress_b[i] + rnorm(1, 0, 0.25)
+  phi_i <- min(max(0.35 + 0.08 * stress_b[i] + rnorm(1, 0, 0.05), -0.8), 0.8)
+  logv_i <- -0.7 + 0.25 * stress_b[i] + rnorm(1, 0, 0.12)
+  sd_i <- exp(0.5 * logv_i)
+
+  y <- numeric(t_len)
+  y[1] <- rnorm(1, mu_i, sd_i / sqrt(1 - phi_i^2))
+  for (t in 2:t_len) {
+    y[t] <- mu_i + phi_i * (y[t - 1] - mu_i) + rnorm(1, 0, sd_i)
+  }
+  df_i <- data.frame(
+    subject = i,
+    hour = seq_len(t_len) + rnorm(t_len, 0, 0.08),
+    affect = y,
+    stress_b = stress_b[i]
+  )
+  # Drop two prompts at random to mimic realistic missed EMA beeps
+  drop_idx <- sample(3:(t_len - 2), 2L)
+  df_i[-drop_idx, ]
+})
+ema <- do.call(rbind, rows)
+rownames(ema) <- NULL
+head(ema)
+```
+
+## 2. Align Irregular Timestamps onto a Regular Grid
+
+Because two prompts were missed per participant, adjacent rows do not always
+represent one hour of elapsed time. Calling `dsem_tinterval()` places every
+observation onto an hourly grid (`delta = 1`) and inserts explicit `NA` rows
+for skipped hours:
+
+```{r ema-tinterval}
+ema_grid <- dsem_tinterval(ema, time = "hour", delta = 1, id = "subject")
+attr(ema_grid, "tinterval_info")
+```
+
+Notice that `stress_b` is a person-level predictor; we fill its person value
+across any inserted missing grid rows so every cluster has a complete Level-2
+covariate:
+
+```{r ema-fill-l2}
+l2_map <- tapply(ema$stress_b, ema$subject, `[`, 1L)
+ema_grid$stress_b <- as.numeric(l2_map[as.character(ema_grid$subject)])
+```
+
+## 3. Specify and Fit Competing Models
+
+We start with two competing substantive models built via `dsem_spec()` (which
+also validates inputs cleanly and exports readable `lavaan` syntax):
+
+- **Model 1 (`m_base`):** Random person mean (`affect`) and random AR(1) inertia
+  slope (`s`), assuming homogeneous residual variance across people.
+- **Model 2 (`m_ls`):** Full location-scale DSEM adding person-specific log
+  innovation variance (`logv`) and regressing all three person-level random
+  effects on baseline stress (`stress_b`).
+
+*(For fast vignette execution we use 300 iterations per chain; in substantive
+research increase to `iter = 2000, warmup = 1000, chains = 4`.)*
+
+```{r ema-fit}
+spec_base <- dsem_spec(
+  outcomes = "affect",
+  lags = 1L,
+  id = "subject",
+  time = "hour",
+  random_slopes = TRUE,
+  random_logv = FALSE,
+  chains = 2, iter = 300, warmup = 150, seed = 2026
+)
+
+spec_ls <- dsem_spec(
+  outcomes = "affect",
+  lags = 1L,
+  id = "subject",
+  time = "hour",
+  predictors_between = "stress_b",
+  random_slopes = TRUE,
+  random_logv = TRUE,
+  chains = 2, iter = 300, warmup = 150, seed = 2026
+)
+
+fit_base <- dsem(spec_base, ema_grid)
+fit_ls <- dsem(spec_ls, ema_grid)
+```
+
+## 4. Compare Models and Inspect Parameter Estimates
+
+Use `dsem_compare()` to check convergence (`max_rhat`) and compare `DIC` and
+`pD` across models:
+
+```{r ema-compare}
+cmp <- dsem_compare(Baseline_AR1 = fit_base, LocationScale_Stress = fit_ls)
+cmp
+```
+
+Now examine the unstandardized, standardized (`STDYX`), and Bayesian $R^2$
+summaries for the location-scale model:
+
+```{r ema-summary}
+summary(fit_ls, standardized = TRUE)
+```
+
+Key substantive quantities in `fit_ls`:
+
+- `affect_on_stress_b`: whether people with higher baseline stress report higher
+  average momentary negative affect.
+- `logv_on_stress_b`: whether higher baseline stress predicts greater momentary
+  emotional volatility (larger residual variance).
+- `mean_s` and `STDYX` within-level `s`: typical hour-to-hour emotional inertia.
+
+## 5. Test Hypotheses and Rank Participants
+
+`dsem_hypothesis()` evaluates derived quantities and directional hypotheses
+directly across all posterior MCMC draws:
+
+```{r ema-hyp}
+dsem_hypothesis(
+  fit_ls,
+  positive_inertia = "mean_s > 0",
+  stress_raises_affect = "affect_on_stress_b > 0"
+)
+```
+
+To see which participants show the strongest and weakest emotional carry-over,
+call `dsem_fscomparison()` on the random slope `s`:
+
+```{r ema-rank}
+rk <- dsem_fscomparison(fit_ls, parameter = "s")
+head(rk$ranking, 5)
+```
+
+## 6. Export Manuscript Artifacts and Reproducible Code
+
+Finally, generate an APA 7th Edition table, LaTeX model equations, a visual path
+diagram, and a self-contained R script:
+
+```{r ema-export, fig.width=6.5, fig.height=4}
+dsem_table(fit_ls, format = "markdown", point = "median")
+dsem_equations(fit_ls)
+dsem_diagram(fit_ls, format = "plot")
+```
+
+To extract a clean standalone script that reproduces this analysis from scratch:
+
+```{r ema-code}
+dsem_code(fit_ls, data_name = "ema_grid", include_outputs = FALSE)
+```

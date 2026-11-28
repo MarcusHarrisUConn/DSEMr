@@ -21,8 +21,9 @@ is used.
   parameter magnitude, and prior informativeness.
 - Bias, RMSE, credible-interval coverage, rank-normalized split-Rhat, bulk and
   tail ESS, and Monte Carlo standard error of the posterior mean are reported.
-- Public comparisons agree within combined Monte Carlo uncertainty—normally two
-  combined MCSEs—with compatible intervals and substantive conclusions.
+- Public comparisons agree within combined Monte Carlo uncertainty (typically
+  within two combined MCSEs), yielding compatible intervals and substantive
+  conclusions.
 - Fixed master seeds produce task-identical results across one, two, and
   scheduler-selected worker counts.
 - Performance evidence identifies the timed kernel, warmup policy, hardware,
