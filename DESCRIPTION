@@ -8,23 +8,24 @@ Authors@R: c(
            comment = "Authors of vendored Rust crates; see inst/AUTHORS")
   )
 Description: Specifies, simulates, and estimates Bayesian dynamic structural
-    equation models (DSEM) for intensive longitudinal and time-series data using
-    an offline-vendored 'Rust' backend and an R reference engine. Models compile
-    from extended 'lavaan' formulas or section-based SEM scripts into a unified
-    intermediate representation supporting single-level autoregressive, residual
-    dynamic (Asparouhov and Muthen, 2020, <doi:10.1080/10705511.2019.1626733>),
-    continuous-time Ornstein-Uhlenbeck (Oud and Jansen, 2000,
-    <doi:10.1007/BF02294374>), dynamic factor, binary or ordinal probit, and
-    Tobit censored models; two-level location-scale, exact collapsed ARMA(1,1),
-    random residual covariance, and multivariate dynamic models (Asparouhov,
-    Hamaker, and Muthen, 2018, <doi:10.1080/10705511.2017.1406803>; McNeish and
-    Hamaker, 2020, <doi:10.1037/met0000250>); three-level and cross-classified
-    dynamic models; time-interval grid alignment; standardized estimates and
-    Bayesian R-squared (Schuurman, Ferrer, de Boer-Sonnenschein, and Hamaker,
-    2016, <doi:10.1037/met0000062>); posterior partial correlations, hypothesis
-    and Wald tests, impulse response functions, DIC model comparison, APA
-    tables, LaTeX equations, path diagrams, Monte Carlo studies, and an
-    optional 'shiny' studio.
+    equation models for intensive longitudinal and time-series data using an
+    offline-vendored 'Rust' backend and an R reference engine. Models compile
+    from extended 'lavaan' formulas or section-based structural equation
+    modeling scripts into a unified representation supporting single-level
+    autoregressive, residual dynamic, continuous-time Ornstein-Uhlenbeck,
+    dynamic factor, binary or ordinal probit, and Tobit censored models, as well
+    as two-level location-scale, exact collapsed autoregressive moving-average,
+    random residual covariance, multivariate, three-level, and cross-classified
+    dynamic models. Methods follow Oud and Jansen (2000)
+    <doi:10.1007/BF02294374>, Schuurman, Ferrer, de Boer-Sonnenschein, and
+    Hamaker (2016) <doi:10.1037/met0000062>, Asparouhov, Hamaker, and Muthen
+    (2018) <doi:10.1080/10705511.2017.1406803>, Asparouhov and Muthen (2020)
+    <doi:10.1080/10705511.2019.1626733>, and McNeish and Hamaker (2020)
+    <doi:10.1037/met0000250>. Includes time-interval grid alignment,
+    standardized estimates, Bayesian R-squared, posterior partial correlations,
+    hypothesis and Wald tests, impulse response functions, deviance information
+    criterion model comparison, publication-ready tables, 'LaTeX' equations,
+    path diagrams, Monte Carlo studies, and an optional 'shiny' application.
 License: GPL (>= 3)
 URL: https://marcusharrisphd.com/DSEMr/,
     https://github.com/MarcusHarrisUConn/DSEMr
@@ -41,7 +42,8 @@ Imports:
     parallelly,
     posterior (>= 1.4.0),
     stats,
-    utils
+    utils,
+    withr
 Suggests:
     bslib,
     ggplot2,

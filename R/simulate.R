@@ -127,7 +127,6 @@ simulate_dsem <- function(model = NULL, n = 200L, intercept = 0, ar = 0.5,
     sd_lv3 <- if (length(random_sd) >= 3L) random_sd[3L] else 0
     sd_int2 <- 0.7 * sd_int3
 
-    set.seed(as.integer(seed))
     u3_int <- stats::rnorm(n_l3, 0, sd_int3)
     u3_ar <- pmin(pmax(ar + stats::rnorm(n_l3, 0, sd_ar3), -0.95), 0.95)
     u3_lv <- log(sigma^2) + stats::rnorm(n_l3, 0, sd_lv3)
@@ -207,11 +206,16 @@ simulate_dsem <- function(model = NULL, n = 200L, intercept = 0, ar = 0.5,
                                 sigma = sigma, burnin = burnin, seed = seed,
                                 outcome = latent_factor, time = time)
     state <- state_data[[latent_factor]]
-    set.seed(.dsem_stable_seed(seed, "latent-indicators"))
-    observed <- vapply(seq_len(count), function(j) {
-      v <- indicator_intercepts[j] + loadings[j] * state + stats::rnorm(n, 0, residual_sd[j])
-      discretize_vec(v)
-    }, numeric(n))
+    observed <- withr::with_seed(
+      .dsem_stable_seed(seed, "latent-indicators"),
+      vapply(seq_len(count), function(j) {
+        v <- indicator_intercepts[j] + loadings[j] * state + stats::rnorm(n, 0, residual_sd[j])
+        discretize_vec(v)
+      }, numeric(n)),
+      .rng_kind = "Mersenne-Twister",
+      .rng_normal_kind = "Inversion",
+      .rng_sample_kind = "Rejection"
+    )
     out <- data.frame(state_data[[time]], observed, check.names = FALSE)
     names(out) <- c(time, indicators)
     attr(out, "dsem_truth") <- list(
@@ -232,7 +236,6 @@ simulate_dsem <- function(model = NULL, n = 200L, intercept = 0, ar = 0.5,
       .dsem_abort("`random_sd` must contain at least two non-negative finite values.")
     }
     if (abs(random_cor) >= 1) .dsem_abort("`random_cor` must be strictly between -1 and 1.")
-    set.seed(as.integer(seed))
     z1 <- stats::rnorm(clusters)
     z2 <- random_cor * z1 + sqrt(1 - random_cor^2) * stats::rnorm(clusters)
     cluster_intercept <- intercept + random_sd[1L] * z1
@@ -269,7 +272,6 @@ simulate_dsem <- function(model = NULL, n = 200L, intercept = 0, ar = 0.5,
     return(out)
   }
 
-  set.seed(as.integer(seed))
   total <- n + burnin
   y <- numeric(total)
   y[1L] <- stats::rnorm(1L, intercept / (1 - ar), sigma / sqrt(1 - ar^2))

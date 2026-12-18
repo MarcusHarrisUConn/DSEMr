@@ -1,3 +1,17 @@
+## Resubmission
+
+This is a resubmission addressing all points from CRAN review:
+
+* Placed all software and package names in single quotes in `DESCRIPTION`
+  (`'Rust'`, `'lavaan'`, `'LaTeX'`, `'shiny'`).
+* Removed or spelled out all acronyms in `DESCRIPTION` (`SEM`, `ARMA(1,1)`,
+  `DIC`, `APA`).
+* Reformatted all bibliographic references in `DESCRIPTION` to the required
+  `authors (year) <doi:...>` form with no spaces after `doi:`.
+* Removed all direct `.GlobalEnv` reads and modifications in `R/utils.R`
+  (`.dsem_rng_scope()` now delegates scoped random-number state preservation to
+  `withr::local_seed()`).
+
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note

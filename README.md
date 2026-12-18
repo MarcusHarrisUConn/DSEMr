@@ -3,7 +3,7 @@
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/MarcusHarrisUConn/DSEMr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/MarcusHarrisUConn/DSEMr/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/MarcusHarrisUConn/DSEMr/actions/workflows/pkgdown.yaml/badge.svg)](https://marcusharrisphd.com/DSEMr/)
-[![License: GPL v3+](https://img.shields.io/badge/License-GPLv3+-264653.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![License: GPL v3+](https://img.shields.io/badge/License-GPLv3+-264653.svg)](https://marcusharrisphd.com/DSEMr/LICENSE.html)
 <!-- badges: end -->
 
 `DSEMr` is an open-source R package for Bayesian Dynamic Structural Equation Modeling (DSEM) with intensive longitudinal and time-series data. It supports both extended `lavaan` formulas and section-based SEM scripts, estimates models using an offline-vendored Rust numerical engine (`extendr`) alongside a transparent R reference implementation, and includes an interactive Shiny studio (`run_dsemr()`).

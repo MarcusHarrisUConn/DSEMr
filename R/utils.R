@@ -19,20 +19,15 @@
   as.integer(hash + 1)
 }
 
-.dsem_rng_scope <- function(seed) {
-  old_kind <- RNGkind()
-  had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-  old_seed <- if (had_seed) get(".Random.seed", envir = .GlobalEnv) else NULL
-  RNGkind("Mersenne-Twister", "Inversion", "Rejection")
-  set.seed(seed)
-  function() {
-    do.call(RNGkind, as.list(old_kind))
-    if (had_seed) {
-      assign(".Random.seed", old_seed, envir = .GlobalEnv)
-    } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
-      rm(".Random.seed", envir = .GlobalEnv)
-    }
-  }
+.dsem_rng_scope <- function(seed, envir = parent.frame()) {
+  withr::local_seed(
+    seed = seed,
+    .local_envir = envir,
+    .rng_kind = "Mersenne-Twister",
+    .rng_normal_kind = "Inversion",
+    .rng_sample_kind = "Rejection"
+  )
+  function() invisible(NULL)
 }
 
 .dsem_version_manifest <- function() {
